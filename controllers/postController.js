@@ -29,6 +29,7 @@ const createPost = async (req, res) => {
 const updatePost = async (req, res, next) => {
   const { id } = req.params;
   const { title, body } = req.body;
+  console.log(title,body)
   console.log(title, body)
 
   try {
@@ -78,4 +79,4 @@ module.exports = {
   getAllPosts,
 };
 
-// "id": "696b60f417602f42366731a7",
+//  696b60f417602f42366731a7
