@@ -10,7 +10,7 @@ generator client {
 
 datasource db {
   provider = "mongodb"
-  url      = env("mongoDB_URL")
+  url      = env("MONGO_URI")
 }
 
 model User {
