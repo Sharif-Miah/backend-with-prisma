@@ -1,9 +1,12 @@
 const prisma = require("../prisma/index");
 
+
 // create a new post
 const createPost = async (req, res) => {
   try {
     const { slug, title, body, authorId } = req.body;
+    console.log(slug, title, body, authorId)
+    
 
     // use validation
 
@@ -29,8 +32,7 @@ const createPost = async (req, res) => {
 const updatePost = async (req, res, next) => {
   const { id } = req.params;
   const { title, body } = req.body;
-  console.log(title,body)
-  console.log(title, body)
+
 
   try {
     const updatedRes = await prisma.post.update({

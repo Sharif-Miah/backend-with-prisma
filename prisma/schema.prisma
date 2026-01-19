@@ -13,12 +13,22 @@ datasource db {
   url      = env("MONGO_URI")
 }
 
+enum Role {
+  admin
+  student
+}
+
 model User {
-  id       String  @id @default(auto()) @map("_id") @db.ObjectId
-  name     String?
-  email    String @unique
-  password String
-  posts    Post[]
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String?
+  email     String   
+  password  String
+  role      Role     @default(student)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  posts     Post[]
+
+  @@map("users")
 }
 
 model Post {
@@ -28,4 +38,18 @@ model Post {
   body     String
   author   User   @relation(fields: [authorId], references: [id])
   authorId String @db.ObjectId
+}
+
+model Otp {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  code      String   // hashed OTP
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId    String?  @db.ObjectId
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@map("otps")
 }

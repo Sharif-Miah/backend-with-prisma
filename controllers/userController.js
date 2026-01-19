@@ -1,13 +1,18 @@
 // bring in prisma model and cookie
+import { generateOtp } from "../utils/otp.js";
+import { sendOtpEmail } from "../utils/sendEmail.js";
 
-const prisma = require("../prisma/index");
+import prisma from "../prisma/index.js";
 
-const cookieToken = require("../utils/cookieToken");
+
+import cookieToken from "../utils/cookieToken.js";
+
 
 // user signup process
 const signup = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
+    console.log(name, email, password, role)
 
     // check name, email and password exist
     if (!name || !email || !password) {
@@ -20,6 +25,7 @@ const signup = async (req, res, next) => {
         name,
         email,
         password,
+        role,
       },
     });
 
@@ -92,8 +98,51 @@ const logout = async (req, res) => {
   }
 };
 
-module.exports = {
+
+// send otp email
+
+export const sendOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const otp = generateOtp();
+    const hashedOtp = hashOtp(otp);
+
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 min
+
+    await prisma.otp.create({
+      data: {
+        email,
+        code: hashedOtp,
+        expiresAt,
+      },
+    });
+
+    await sendOtpEmail(email, otp);
+
+    res.json({ message: "OTP sent successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to send OTP" });
+  }
+};
+
+// get all signup users
+
+const getAllUsers = async (req, res) => {
+  try {
+    const users = await prisma.user.findMany(); 
+    res.json(users);
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export  {
   signup,
   login,
   logout,
+  getAllUsers,
 };
